@@ -1,0 +1,30 @@
+export const colors = {
+  ink: '#15251F',
+  muted: '#64736D',
+  canvas: '#F4F7F5',
+  surface: '#FFFFFF',
+  border: '#DCE5DF',
+  primary: '#126B45',
+  primaryDark: '#0B5033',
+  pending: '#52616B',
+  separation: '#275D9B',
+  route: '#925500',
+  arrived: '#8B4800',
+  success: '#146C3E',
+  danger: '#A52B28',
+  warningBg: '#FFF2D8',
+  successBg: '#E4F4EA',
+  dangerBg: '#FCE9E8',
+  pendingBg: '#E8EDF0',
+  separationBg: '#E8F0FB',
+  routeBg: '#FFF0D6',
+  arrivedBg: '#FFE9CF',
+};
+
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+};
