@@ -76,24 +76,21 @@ npx expo start -c
 
 ## Integração com a API REST (Quando o Backend estiver ativo)
 
-Para conectar o aplicativo à API do grupo em vez dos dados simulados:
+Para conectar o aplicativo à API Jacynal em vez dos dados simulados:
 
-1. Crie um arquivo `.env` na raiz do projeto (este arquivo já está no `.gitignore` e não deve ser enviado ao GitHub):
+1. A URL padrão já é `http://45.225.251.24:8095/api`. Para usar outra instância, defina `EXPO_PUBLIC_API_URL` em um arquivo `.env` na raiz:
 ```env
-EXPO_PUBLIC_API_URL=http://<IP_DA_MAQUINA_BACKEND>:3000/api
+EXPO_PUBLIC_API_URL=http://<IP_DA_MAQUINA_BACKEND>:8095/api
 
 ```
 
-
-*(Use o IP local da máquina na rede Wi-Fi, e não `localhost`, para que o celular consiga acessar a API).*
 2. Abra `src/services/config.ts` e altere:
 ```ts
 export const USE_MOCK = false;
 
 ```
 
-
-3. Reinicie o servidor Expo com `npx expo start -c`.
+3. Reinicie o servidor Expo com `npx expo start -c`. No primeiro acesso, entre com sua conta. Para demonstração, use `entregador@jacynal.demo` e a senha `demo123`.
 
 ---
 

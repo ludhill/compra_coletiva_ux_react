@@ -6,7 +6,7 @@ import { DeliveryMap } from '../../components/DeliveryMap';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { StatusBadge } from '../../components/StatusBadge';
 import type { Entrega } from '../../features/entregas/types';
-import { obterEntrega } from '../../services/entregas';
+import { obterRastreio } from '../../services/entregas';
 import { colors, spacing } from '../../theme/tokens';
 
 function messageOf(error: unknown): string {
@@ -24,7 +24,7 @@ export default function TrackingScreen() {
   const refresh = useCallback(async (initial = false) => {
     if (initial) setLoading(true);
     try {
-      const next = await obterEntrega(id);
+      const next = await obterRastreio(id);
       setEntrega(next);
       setError('');
     } catch (refreshError) {
@@ -41,7 +41,7 @@ export default function TrackingScreen() {
       if (inFlight) return;
       inFlight = true;
       try {
-        const next = await obterEntrega(id);
+        const next = await obterRastreio(id);
         if (active) {
           setEntrega(next);
           setError('');

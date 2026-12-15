@@ -4,6 +4,8 @@ import type {
   CriarOcorrenciaInput,
   Entrega,
   EntregaStatus,
+  Notificacao,
+  Ocorrencia,
 } from '../../features/entregas/types';
 import { canTransitionStatus } from '../../features/entregas/statusMachine';
 
@@ -105,6 +107,16 @@ export async function listarEntregasMock(): Promise<Entrega[]> {
 export async function obterEntregaMock(id: number): Promise<Entrega> {
   await pause();
   return { ...findEntrega(await load(), id) };
+}
+
+export async function listarOcorrenciasMock(id: number): Promise<Ocorrencia[]> {
+  await pause();
+  return [...findEntrega(await load(), id).ocorrencias];
+}
+
+export async function listarNotificacoesMock(): Promise<Notificacao[]> {
+  await pause();
+  return [];
 }
 
 export async function atualizarStatusMock(

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -11,9 +11,12 @@ import {
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { LoginScreen } from '../components/LoginScreen';
 import { StatusBadge } from '../components/StatusBadge';
 import type { Entrega } from '../features/entregas/types';
 import { listarEntregas, resetarDemo } from '../services/entregas';
+import { getAuthToken } from '../services/auth';
+import { ApiError } from '../services/http';
 import { USE_MOCK } from '../services/config';
 import { colors, spacing } from '../theme/tokens';
 
@@ -32,12 +35,36 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [error, setError] = useState('');
+  const [authReady, setAuthReady] = useState(USE_MOCK);
+  const [authenticated, setAuthenticated] = useState(USE_MOCK);
+
+  useEffect(() => {
+    if (USE_MOCK) return;
+    let active = true;
+    void getAuthToken()
+      .then((token) => {
+        if (active) setAuthenticated(Boolean(token));
+      })
+      .catch((authError: unknown) => {
+        if (active) setError(getErrorMessage(authError));
+      })
+      .finally(() => {
+        if (active) setAuthReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const loadEntregas = useCallback(async () => {
     try {
       setEntregas(await listarEntregas());
     } catch (loadError) {
-      setError(getErrorMessage(loadError));
+      if (loadError instanceof ApiError && loadError.status === 401 && !USE_MOCK) {
+        setAuthenticated(false);
+      } else {
+        setError(getErrorMessage(loadError));
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -46,6 +73,7 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      if (!authReady || !authenticated) return undefined;
       let active = true;
       void listarEntregas()
         .then((items) => {
@@ -55,7 +83,13 @@ export default function HomeScreen() {
           }
         })
         .catch((loadError: unknown) => {
-          if (active) setError(getErrorMessage(loadError));
+          if (active) {
+            if (loadError instanceof ApiError && loadError.status === 401 && !USE_MOCK) {
+              setAuthenticated(false);
+            } else {
+              setError(getErrorMessage(loadError));
+            }
+          }
         })
         .finally(() => {
           if (active) setLoading(false);
@@ -63,7 +97,7 @@ export default function HomeScreen() {
       return () => {
         active = false;
       };
-    }, []),
+    }, [authReady, authenticated]),
   );
 
   const retryLoad = () => {
@@ -90,6 +124,29 @@ export default function HomeScreen() {
       setResetting(false);
     }
   };
+
+  if (!authReady) {
+    return (
+      <View style={styles.screen}>
+        <View style={styles.state}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.stateText}>Verificando acesso...</Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (!authenticated) {
+    return (
+      <LoginScreen
+        onLoggedIn={() => {
+          setAuthenticated(true);
+          setError('');
+          setLoading(true);
+        }}
+      />
+    );
+  }
 
   return (
     <View style={styles.screen}>

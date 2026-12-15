@@ -60,6 +60,14 @@ export type Entrega = {
   confirmadoPinEm?: string;
 };
 
+export type Notificacao = {
+  id: string;
+  titulo: string;
+  mensagem: string;
+  lida: boolean;
+  criadoEm: string;
+};
+
 export type CriarOcorrenciaInput = {
   tipo: OcorrenciaTipo;
   pedidoParticipanteId?: number;

@@ -2,29 +2,34 @@ import type {
   CriarOcorrenciaInput,
   Entrega,
   EntregaStatus,
+  Notificacao,
+  Ocorrencia,
 } from '../features/entregas/types';
 import { waypoints } from '../data/waypoints';
-import { USE_MOCK, getApiBaseUrl } from './config';
+import {
+  apiEntrega,
+  apiItems,
+  apiNotificacoes,
+  apiOcorrencias,
+  toApiOcorrencia,
+  toApiPinPayload,
+  toApiPositionPayload,
+  toApiStatusPayload,
+  type ApiEntrega,
+} from '../features/entregas/apiAdapters';
+import { USE_MOCK } from './config';
+import { requestApi } from './http';
 import {
   atualizarPosicaoMock,
   atualizarStatusMock,
   confirmarPinMock,
+  listarNotificacoesMock,
+  listarOcorrenciasMock,
   listarEntregasMock,
   obterEntregaMock,
   registrarOcorrenciaMock,
   resetarDemoMock,
 } from './mock/entregas';
-
-async function request(path: string, init?: RequestInit): Promise<void> {
-  const response = await fetch(`${getApiBaseUrl()}${path}`, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
-  });
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(detail || `A API respondeu com erro (${response.status}).`);
-  }
-}
 
 function jsonBody(value: unknown): string {
   return JSON.stringify(value);
@@ -36,16 +41,18 @@ function apiId(id: number): string {
 
 export async function listarEntregas(): Promise<Entrega[]> {
   if (USE_MOCK) return listarEntregasMock();
-  const response = await fetch(`${getApiBaseUrl()}/api/entregas`);
-  if (!response.ok) throw new Error(`Não foi possível carregar entregas (${response.status}).`);
-  return (await response.json()) as Entrega[];
+  const payload = await requestApi('/entregas');
+  return apiItems<ApiEntrega>(payload).map(apiEntrega);
 }
 
 export async function obterEntrega(id: number): Promise<Entrega> {
   if (USE_MOCK) return obterEntregaMock(id);
-  const response = await fetch(`${getApiBaseUrl()}/api/entregas/${apiId(id)}`);
-  if (!response.ok) throw new Error(`Não foi possível carregar a entrega (${response.status}).`);
-  return (await response.json()) as Entrega;
+  return apiEntrega(await requestApi(`/entregas/${apiId(id)}`));
+}
+
+export async function obterRastreio(id: number): Promise<Entrega> {
+  if (USE_MOCK) return obterEntregaMock(id);
+  return apiEntrega(await requestApi(`/entregas/${apiId(id)}/rastreio`));
 }
 
 export async function atualizarStatus(
@@ -54,9 +61,9 @@ export async function atualizarStatus(
   observacao: string,
 ): Promise<Entrega> {
   if (USE_MOCK) return atualizarStatusMock(id, status, observacao);
-  await request(`/api/entregas/${apiId(id)}/status`, {
-    method: 'PATCH',
-    body: jsonBody({ status, observacao }),
+  await requestApi(`/entregas/${apiId(id)}/status`, {
+    method: 'POST',
+    body: jsonBody(toApiStatusPayload(status, observacao)),
   });
   return obterEntrega(id);
 }
@@ -65,18 +72,18 @@ export async function atualizarPosicao(id: number, passoRotaSimulada: number): P
   if (USE_MOCK) return atualizarPosicaoMock(id, passoRotaSimulada);
   const position = waypointsForApi[passoRotaSimulada];
   if (!position) throw new Error('Etapa de rota inválida.');
-  await request(`/api/entregas/${apiId(id)}/posicao`, {
+  await requestApi(`/entregas/${apiId(id)}/posicao`, {
     method: 'PATCH',
-    body: jsonBody({ ...position, passoRotaSimulada }),
+    body: jsonBody(toApiPositionPayload(position, passoRotaSimulada)),
   });
   return obterEntrega(id);
 }
 
 export async function confirmarPin(id: number, codigoPin: string): Promise<Entrega> {
   if (USE_MOCK) return confirmarPinMock(id, codigoPin);
-  await request(`/api/entregas/${apiId(id)}/confirmar-pin`, {
+  await requestApi(`/entregas/${apiId(id)}/validar-pin`, {
     method: 'POST',
-    body: jsonBody({ codigoPin }),
+    body: jsonBody(toApiPinPayload(codigoPin)),
   });
   return obterEntrega(id);
 }
@@ -86,11 +93,21 @@ export async function registrarOcorrencia(
   input: CriarOcorrenciaInput,
 ): Promise<Entrega> {
   if (USE_MOCK) return registrarOcorrenciaMock(id, input);
-  await request(`/api/entregas/${apiId(id)}/ocorrencias`, {
+  await requestApi(`/entregas/${apiId(id)}/ocorrencias`, {
     method: 'POST',
-    body: jsonBody(input),
+    body: jsonBody(toApiOcorrencia(input)),
   });
   return obterEntrega(id);
+}
+
+export async function listarOcorrencias(id: number): Promise<Ocorrencia[]> {
+  if (USE_MOCK) return listarOcorrenciasMock(id);
+  return apiOcorrencias(await requestApi(`/entregas/${apiId(id)}/ocorrencias`));
+}
+
+export async function listarNotificacoes(): Promise<Notificacao[]> {
+  if (USE_MOCK) return listarNotificacoesMock();
+  return apiNotificacoes(await requestApi('/notificacoes'));
 }
 
 export async function resetarDemo(): Promise<void> {
