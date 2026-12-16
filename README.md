@@ -1,6 +1,6 @@
 ```markdown
 # App Mobile do Entregador — Compra Coletiva (Componente 4)
-
+```
 Aplicativo mobile desenvolvido em **React Native + Expo (SDK 58)** para a operação de entrega consolidada em pontos únicos de bairros, incluindo acompanhamento de rota em mapa, confirmação por PIN de 4 dígitos, rastreamento em tempo real e registro de ocorrências com cálculo de crédito proporcional.
 
 ---
