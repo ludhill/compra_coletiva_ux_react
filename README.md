@@ -1,5 +1,3 @@
-Salve o conteúdo abaixo como `README.md` na raiz do repositório (substituindo `<URL_DO_REPOSITORIO>` pelo link real do GitHub antes de fazer o *commit*):
-
 ```markdown
 # App Mobile do Entregador — Compra Coletiva (Componente 4)
 
